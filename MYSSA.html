@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="theme-color" content="#064E3B"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Myssa"/>
+<meta name="description" content="Application de sensibilisation à l'hygiène et à la salubrité en Côte d'Ivoire"/>
+<title>Myssa le Sensibilisateur</title>
+
+<!-- PWA Manifest inline -->
+<script>
+const manifestData = {
+  name: "Myssa le Sensibilisateur",
+  short_name: "Myssa",
+  description: "Éduquer, alerter et mobiliser pour la salubrité",
+  start_url: "./",
+  display: "standalone",
+  background_color: "#0f1923",
+  theme_color: "#064E3B",
+  orientation: "portrait",
+  icons: [
+    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%23064E3B'/%3E%3Ctext y='130' x='96' font-size='110' text-anchor='middle'%3E🌿%3C/text%3E%3C/svg%3E", sizes: "192x192", type: "image/svg+xml" },
+    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='80' fill='%23064E3B'/%3E%3Ctext y='360' x='256' font-size='300' text-anchor='middle'%3E🌿%3C/text%3E%3C/svg%3E", sizes: "512x512", type: "image/svg+xml" }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifestData)], {type:'application/json'});
+const manifestUrl = URL.createObjectURL(blob);
+document.write('<link rel="manifest" href="'+manifestUrl+'"/>');
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+
+<style>
+:root {
+  --green-dark:   #064E3B;
+  --green-mid:    #065F46;
+  --green-bright: #10B981;
+  --green-light:  #6EE7B7;
+  --red:          #EF4444;
+  --yellow:       #F59E0B;
+  --blue:         #3B82F6;
+  --purple:       #8B5CF6;
+  --cyan:         #06B6D4;
+  --bg:           #141D28;
+  --bg-deep:      #0F1923;
+  --card:         #1A2535;
+  --border:       #2D3F52;
+  --text:         #E2E8F0;
+  --muted:        #64748B;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:'Nunito',sans-serif;color:var(--text)}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:#2d3748;border-radius:4px}
+button{font-family:'Nunito',sans-serif;cursor:pointer}
+textarea,input{font-family:'Nunito',sans-serif}
+
+/* Layout */
+#app{display:flex;flex-direction:column;height:100vh;max-width:430px;margin:0 auto;position:relative;overflow:hidden}
+#header{background:linear-gradient(135deg,var(--green-dark),var(--green-mid));padding:calc(var(--safe-top) + 12px) 18px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #10b98133;flex-shrink:0;z-index:10}
+#content{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:calc(72px + var(--safe-bot))}
+#nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#0d1621;border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:6px 0 calc(6px + var(--safe-bot));z-index:100}
+
+/* Components */
+.logo-wrap{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--green-bright),#059669);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 14px #10b98166}
+.logo-text .name{color:#fff;font-weight:900;font-size:15px;letter-spacing:.4px}
+.logo-text .sub{color:var(--green-light);font-size:10px;font-weight:700;letter-spacing:1px}
+.pts-badge{background:#1f2d3d;border-radius:20px;padding:5px 12px;display:flex;align-items:center;gap:5px;border:1px solid #f59e0b44}
+.pts-badge span{color:#fbbf24;font-weight:900;font-size:13px}
+
+.card{background:var(--card);border-radius:16px;border:1px solid var(--border)}
+.pill{border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700}
+
+/* Tab nav */
+.tab-btn{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 8px}
+.tab-icon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;transition:all .2s}
+.tab-btn.active .tab-icon{background:linear-gradient(135deg,var(--green-dark),var(--green-mid));box-shadow:0 0 12px #10b98144}
+.tab-btn span.lbl{font-size:9px;font-weight:700;letter-spacing:.3px;color:var(--muted)}
+.tab-btn.active span.lbl{color:var(--green-light)}
+
+/* Notifications */
+#notif{position:fixed;top:calc(var(--safe-top) + 10px);left:50%;transform:translateX(-50%);z-index:999;width:92%;max-width:400px;background:linear-gradient(135deg,#1e3a2f,#0f4c2a);border:1px solid #22c55e44;border-radius:14px;padding:11px 15px;color:var(--green-light);font-size:13px;font-weight:700;box-shadow:0 8px 30px #00000077;animation:notifDrop .35s cubic-bezier(.36,2,.5,1);display:none}
+@keyframes notifDrop{from{opacity:0;transform:translateX(-50%) translateY(-18px) scale(.92)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
+
+/* Sections */
+.section-title{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:12px}
+.p20{padding:20px}
+.p16{padding:16px}
+
+/* Animations */
+.slide-in{animation:slideUp .28s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.tap:active{transform:scale(.96)}
+.pulse{animation:pulse 2.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+
+/* Accueil */
+.hero-card{background:#0f2218;border-radius:16px;padding:16px;border:1px solid #10b98133;margin-bottom:14px}
+.hero-card .label{color:var(--green-light);font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:6px}
+.hero-card .msg{color:#fff;font-size:15px;font-weight:800;line-height:1.5}
+.hero-card .author{color:var(--green-light);font-size:12px;margin-top:8px;font-weight:600}
+.mini-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini-card{border-radius:14px;padding:13px}
+.mini-card .icon{font-size:22px;margin-bottom:4px}
+.mini-card .lbl{font-size:11px;font-weight:700;letter-spacing:.5px;margin-bottom:4px}
+.mini-card .val{font-size:12px;font-weight:600;line-height:1.4}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat-box{background:var(--card);border-radius:12px;padding:12px 6px;text-align:center}
+.stat-box .ico{font-size:20px;margin-bottom:4px}
+.stat-box .num{font-weight:900;font-size:18px}
+.stat-box .lbl{color:var(--muted);font-size:10px;font-weight:600;margin-top:2px}
+.defi-row{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;border:1px solid var(--border);cursor:pointer}
+.defi-row.active{background:#0f2218;border-color:#22c55e55}
+
+/* Publications */
+.pub-card{margin:0 16px 14px;background:var(--card);border-radius:16px;overflow:hidden}
+.pub-head{padding:14px 16px 10px;display:flex;align-items:center;gap:10px}
+.pub-avatar{width:40px;height:40px;border-radius:50%;background:var(--bg-deep);display:flex;align-items:center;justify-content:center;font-size:20px;border:2px solid var(--border);flex-shrink:0}
+.pub-body{padding:4px 16px 14px;color:#cbd5e1;font-size:13px;line-height:1.6;white-space:pre-line}
+.pub-actions{border-top:1px solid #1e2d3d;padding:10px 16px;display:flex;gap:6px}
+.pub-btn{background:var(--bg-deep);border:1px solid var(--border);border-radius:20px;padding:6px 12px;color:var(--muted);font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px}
+.pub-btn.liked{color:#f87171}
+
+/* Carte */
+#map-svg{width:100%;display:block;background:var(--bg-deep)}
+.zone-row{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:9px;display:flex;align-items:center;gap:12px;border:1px solid var(--border);cursor:pointer}
+.zone-dot{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.zone-detail{background:var(--card);border-radius:14px;padding:16px;margin-bottom:14px}
+
+/* Vidéos */
+.vid-featured{border-radius:16px;overflow:hidden;margin-bottom:16px;cursor:pointer;position:relative}
+.vid-thumb{height:130px;display:flex;align-items:center;justify-content:center;position:relative}
+.play-circle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;background:#ffffff33;backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;font-size:20px;border:2px solid #fff5}
+.vid-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vid-card{background:var(--card);border-radius:14px;overflow:hidden;cursor:pointer}
+.vid-mini-thumb{height:80px;display:flex;align-items:center;justify-content:center;font-size:34px;position:relative}
+.vid-info{padding:8px 10px}
+
+/* Signalement */
+.sig-type{background:var(--card);border-radius:12px;padding:14px 16px;border:1px solid var(--border);margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.sig-type:active{transform:scale(.98)}
+.photo-box{background:var(--card);border-radius:12px;padding:20px;border:2px dashed var(--border);text-align:center;margin-bottom:12px;cursor:pointer}
+.sig-loc{background:var(--card);border-radius:12px;padding:11px 14px;border:1px solid var(--border);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+textarea.sig-desc{width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--text);font-size:13px;resize:none;height:80px;margin-bottom:14px;outline:none}
+.btn-row{display:flex;gap:10px}
+.btn-back{flex:1;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px;color:var(--muted);font-size:13px;font-weight:700}
+.btn-send{flex:2;background:linear-gradient(135deg,var(--green-dark),#047857);border:none;border-radius:12px;padding:13px;color:#fff;font-size:13px;font-weight:800}
+.btn-full{width:100%;border:none;border-radius:12px;padding:13px;font-size:13px;font-weight:800;cursor:pointer}
+
+/* Éducation */
+.edu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.edu-card{background:var(--card);border-radius:14px;padding:16px 14px;cursor:pointer}
+.edu-card:active{transform:scale(.97)}
+
+/* Quiz */
+.quiz-q{background:#0f2218;border-radius:10px;padding:12px 14px;margin-bottom:14px;border:1px solid #10b98133}
+.opt-btn{background:var(--bg-deep);border-radius:10px;padding:11px 14px;margin-bottom:8px;font-size:13px;font-weight:500;color:var(--muted);border:1px solid #1e2d3d;cursor:pointer;width:100%;text-align:left;transition:all .2s}
+.opt-btn.selected{background:#1e3a50;border-color:#3b82f655;color:#93c5fd;font-weight:700}
+.opt-btn.correct{background:#0f2218;border-color:#22c55e55;color:#86efac;font-weight:700}
+.opt-btn.wrong{background:#1f0e0e;border-color:#ef444455;color:#fca5a5;font-weight:700}
+.btn-validate{width:100%;margin-top:6px;background:linear-gradient(135deg,var(--green-dark),#047857);border:none;border-radius:10px;padding:12px;color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+.explication{border-radius:10px;padding:12px 14px;margin-top:8px;font-size:13px;line-height:1.6}
+
+/* Player vidéo */
+#player-screen{display:none;flex-direction:column}
+.player-thumb{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.prog-bar{position:absolute;bottom:0;left:0;right:0;height:3px;background:#ffffff22}
+.prog-fill{height:100%;border-radius:3px;transition:width 1s linear}
+
+/* Filtre carte */
+.filter-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+.filter-row::-webkit-scrollbar{display:none}
+.filter-btn{flex-shrink:0;border-radius:20px;padding:6px 14px;font-size:11px;font-weight:700;border:1px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;white-space:nowrap}
+.filter-btn.active{color:#fff}
+
+/* Success screen */
+.success-screen{text-align:center;padding:40px 20px}
+.success-screen .big-icon{font-size:60px;margin-bottom:14px}
+.success-screen h2{color:#22c55e;font-weight:900;font-size:18px;margin-bottom:8px}
+.success-screen p{color:var(--muted);font-size:13px;margin-bottom:20px;line-height:1.6}
+.reward-box{background:#0f2218;border-radius:12px;padding:13px;border:1px solid #22c55e33;margin-bottom:20px;color:#86efac;font-size:13px;font-weight:700}
+
+/* Install banner */
+#install-banner{background:linear-gradient(135deg,#1e3a2f,#064e3b);border-bottom:1px solid #22c55e33;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- INSTALL BANNER -->
+  <div id="install-banner">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="font-size:18px">📲</span>
+      <div>
+        <div style="color:#6ee7b7;font-size:12px;font-weight:800">Installer l'application</div>
+        <div style="color:#4ade80;font-size:10px">Utiliser sans connexion Internet</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button id="btn-install" style="background:linear-gradient(135deg,#064e3b,#047857);border:none;border-radius:20px;padding:6px 14px;color:#fff;font-size:11px;font-weight:800;cursor:pointer">Installer</button>
+      <button onclick="document.getElementById('install-banner').style.display='none'" style="background:#1a2535;border:1px solid #2d3f52;border-radius:20px;padding:6px 10px;color:#64748b;font-size:11px;font-weight:700;cursor:pointer">✕</button>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION -->
+  <div id="notif"></div>
+
+  <!-- HEADER -->
+  <div id="header">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="logo-wrap">🌿</div>
+      <div class="logo-text">
+        <div class="name">MYSSA</div>
+        <div class="sub">LE SENSIBILISATEUR</div>
+      </div>
+    </div>
+    <div class="pts-badge">
+      <span style="font-size:13px">⭐</span>
+      <span id="pts-display">120</span>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div id="content">
+
+    <!-- ═══ ACCUEIL ═══ -->
+    <div id="tab-accueil" class="slide-in">
+      <div style="background:linear-gradient(160deg,#064e3b,#0c1a24 65%);padding:20px;border-bottom:1px solid #10b98122">
+        <div class="hero-card">
+          <div class="label">💬 MESSAGE DU JOUR</div>
+          <div class="msg">"Ce que tu jettes aujourd'hui revient demain dans ton corps."</div>
+          <div class="author">— Myssa le Sensibilisateur</div>
+        </div>
+        <div class="mini-cards">
+          <div class="mini-card" style="background:#0f2218;border:1px solid #22c55e44">
+            <div class="icon">✅</div>
+            <div class="lbl" style="color:#86efac">BON GESTE DU JOUR</div>
+            <div class="val" style="color:#d1fae5">Ferme ton sac poubelle avant la collecte</div>
+          </div>
+          <div class="mini-card" style="background:#1f0e0e;border:1px solid #ef444444">
+            <div class="icon">⚠️</div>
+            <div class="lbl" style="color:#fca5a5">ALERTE DU JOUR</div>
+            <div class="val" style="color:#fecaca">Pluies prévues — dégagez vos caniveaux !</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p20" style="border-bottom:1px solid #1e2d3d">
+        <div class="section-title">📊 TABLEAU DE BORD</div>
+        <div class="stats-grid">
+          <div class="stat-box" style="border:1px solid #ef444433"><div class="ico">🚨</div><div class="num" style="color:#ef4444">47</div><div class="lbl">Signalements</div></div>
+          <div class="stat-box" style="border:1px solid #22c55e33"><div class="ico">✅</div><div class="num" style="color:#22c55e">12</div><div class="lbl">Zones propres</div></div>
+          <div class="stat-box" style="border:1px solid #3b82f633"><div class="ico">👥</div><div class="num" style="color:#3b82f6">3.2k</div><div class="lbl">Sensibilisés</div></div>
+        </div>
+      </div>
+
+      <div class="p20">
+        <div class="section-title">🏅 DÉFIS EN COURS</div>
+        <div id="defis-list"></div>
+      </div>
+    </div>
+
+    <!-- ═══ PUBLICATIONS ═══ -->
+    <div id="tab-publications" class="slide-in" style="display:none">
+      <div style="padding:16px 20px 8px;display:flex;align-items:center;justify-content:space-between">
+        <div style="font-weight:900;font-size:17px">Publications</div>
+        <button onclick="toast('📝 Fonction publication bientôt disponible !')" style="background:linear-gradient(135deg,#064e3b,#047857);border:none;border-radius:20px;padding:6px 14px;color:#6ee7b7;font-size:12px;font-weight:700">+ Publier</button>
+      </div>
+      <div id="pub-list"></div>
+    </div>
+
+    <!-- ═══ CARTE ═══ -->
+    <div id="tab-carte" class="slide-in" style="display:none">
+      <div class="p20">
+        <div style="font-weight:900;font-size:17px;margin-bottom:2px">🗺️ Carte des Zones</div>
+        <div style="color:var(--muted);font-size:12px;margin-bottom:14px">Abidjan — état en temps réel</div>
+
+        <div class="filter-row" id="map-filters"></div>
+
+        <div style="background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--border);margin-bottom:14px;position:relative">
+          <svg id="map-svg" viewBox="0 0 100 100">
+            <rect width="100" height="100" fill="#0f1923"/>
+            <line x1="20" y1="0" x2="20" y2="100" stroke="#1e2d3d" stroke-width=".4"/>
+            <line x1="40" y1="0" x2="40" y2="100" stroke="#1e2d3d" stroke-width=".4"/>
+            <line x1="60" y1="0" x2="60" y2="100" stroke="#1e2d3d" stroke-width=".4"/>
+            <line x1="80" y1="0" x2="80" y2="100" stroke="#1e2d3d" stroke-width=".4"/>
+            <line x1="0" y1="20" x2="100" y2="20" stroke="#1e2d3d" stroke-width=".4"/>
+            <line x1="0" y1="40" x2="100" y2="40" stroke="#1e2d3d" stroke-width=".4"/>
+            <line x1="0" y1="60" x2="100" y2="60" stroke="#1e2d3d" stroke-width=".4"/>
+            <line x1="0" y1="80" x2="100" y2="80" stroke="#1e2d3d" stroke-width=".4"/>
+            <path d="M10,50 Q30,45 50,50 Q70,55 90,50" stroke="#1e3a50" stroke-width="1.5" fill="none"/>
+            <path d="M50,10 Q52,30 50,50 Q48,70 50,90" stroke="#1e3a50" stroke-width="1" fill="none"/>
+            <path d="M15,20 Q35,35 50,50 Q65,65 85,80" stroke="#1a2d3d" stroke-width=".7" fill="none"/>
+            <text x="50" y="6" text-anchor="middle" fill="#334155" font-size="4" font-weight="bold">ABIDJAN</text>
+            <g id="map-pins"></g>
+          </svg>
+          <div style="position:absolute;bottom:8px;right:8px;background:#0f1923cc;border-radius:8px;padding:6px 10px;backdrop-filter:blur(4px)">
+            <div style="display:flex;align-items:center;gap:4px;margin-bottom:3px"><div style="width:8px;height:8px;border-radius:50%;background:#ef4444"></div><span style="color:#94a3b8;font-size:9px;font-weight:600">Critique</span></div>
+            <div style="display:flex;align-items:center;gap:4px;margin-bottom:3px"><div style="width:8px;height:8px;border-radius:50%;background:#f59e0b"></div><span style="color:#94a3b8;font-size:9px;font-weight:600">Alerte</span></div>
+            <div style="display:flex;align-items:center;gap:4px;margin-bottom:3px"><div style="width:8px;height:8px;border-radius:50%;background:#22c55e"></div><span style="color:#94a3b8;font-size:9px;font-weight:600">Propre</span></div>
+            <div style="display:flex;align-items:center;gap:4px"><div style="width:8px;height:8px;border-radius:50%;background:#3b82f6"></div><span style="color:#94a3b8;font-size:9px;font-weight:600">Action</span></div>
+          </div>
+        </div>
+
+        <div id="zone-detail-box" style="display:none"></div>
+
+        <div class="section-title" id="zones-count">TOUTES LES ZONES</div>
+        <div id="zones-list"></div>
+      </div>
+    </div>
+
+    <!-- ═══ VIDÉOS ═══ -->
+    <div id="tab-videos" class="slide-in" style="display:none">
+      <div id="video-list-view" style="padding:16px 16px 8px">
+        <div style="font-weight:900;font-size:17px;margin-bottom:2px">🎥 Vidéothèque</div>
+        <div style="color:var(--muted);font-size:12px;margin-bottom:16px">Sensibilisation · Terrain · Éducation</div>
+        <div id="video-featured"></div>
+        <div class="vid-grid" id="video-grid"></div>
+      </div>
+      <div id="video-player-view" style="display:none"></div>
+    </div>
+
+    <!-- ═══ SIGNALEMENT ═══ -->
+    <div id="tab-signalement" class="slide-in" style="display:none;padding:20px">
+      <div style="font-weight:900;font-size:17px;margin-bottom:4px">🚨 Signaler un problème</div>
+      <div style="color:var(--muted);font-size:12px;margin-bottom:20px">Aidez à identifier et résoudre les problèmes de salubrité</div>
+      <div id="sig-content"></div>
+    </div>
+
+    <!-- ═══ QUIZ ═══ -->
+    <div id="tab-quiz" class="slide-in" style="display:none;padding:20px">
+      <div style="font-weight:900;font-size:17px;margin-bottom:4px">🎯 Quiz Citoyen</div>
+      <div style="color:var(--muted);font-size:12px;margin-bottom:20px">Testez vos connaissances et gagnez des points !</div>
+      <div id="quiz-content"></div>
+    </div>
+
+    <!-- ═══ ÉDUCATION ═══ -->
+    <div id="tab-education" class="slide-in" style="display:none;padding:20px">
+      <div style="font-weight:900;font-size:17px;margin-bottom:4px">📚 Espace Éducatif</div>
+      <div style="color:var(--muted);font-size:12px;margin-bottom:16px">Apprenez et partagez les bonnes pratiques</div>
+      <div id="edu-content"></div>
+    </div>
+
+  </div><!-- end content -->
+
+  <!-- BOTTOM NAV -->
+  <div id="nav">
+    <button class="tab-btn active" data-tab="accueil" onclick="switchTab('accueil')">
+      <div class="tab-icon">🏠</div><span class="lbl">Accueil</span>
+    </button>
+    <button class="tab-btn" data-tab="publications" onclick="switchTab('publications')">
+      <div class="tab-icon">📢</div><span class="lbl">Posts</span>
+    </button>
+    <button class="tab-btn" data-tab="carte" onclick="switchTab('carte')">
+      <div class="tab-icon">🗺️</div><span class="lbl">Carte</span>
+    </button>
+    <button class="tab-btn" data-tab="videos" onclick="switchTab('videos')">
+      <div class="tab-icon">🎥</div><span class="lbl">Vidéos</span>
+    </button>
+    <button class="tab-btn" data-tab="signalement" onclick="switchTab('signalement')">
+      <div class="tab-icon">🚨</div><span class="lbl">Signaler</span>
+    </button>
+  </div>
+
+</div><!-- end app -->
+
+<script>
+/* ═══════════════════════════════════════
+   DATA
+═══════════════════════════════════════ */
+const DEFIS = [
+  {t:"7 jours sans jeter dehors",i:"🌿",p:50},
+  {t:"Nettoyer sa cour cette semaine",i:"🧹",p:30},
+  {t:"Sensibiliser 3 personnes",i:"📣",p:40},
+];
+
+const PUBS = [
+  {id:1,author:"Myssa le Sensibilisateur",time:"Il y a 2h",avatar:"🧑🏾‍💼",type:"alerte",
+   content:"⚠️ ZONE CRITIQUE — Commune d'Abobo\nLe carrefour Mairie présente des dépôts sauvages massifs. Chaque pluie risque d'inonder les maisons avec des eaux contaminées.",likes:84,comments:12,shares:31},
+  {id:2,author:"Myssa le Sensibilisateur",time:"Hier",avatar:"🧑🏾‍💼",type:"sensibilisation",
+   content:"💡 LE SAVIEZ-VOUS ?\nUn caniveau propre réduit le risque de paludisme de 40% dans un quartier. Ce que tu jettes aujourd'hui revient demain dans ta maison.",likes:156,comments:28,shares:67},
+  {id:3,author:"École Primaire – Yopougon",time:"2 jours",avatar:"🏫",type:"action",
+   content:"✅ ACTION TERRAIN RÉALISÉE\n320 élèves sensibilisés ce matin ! Nous avons nettoyé la cour et appris les bons gestes. Merci Myssa !",likes:203,comments:45,shares:89},
+];
+
+const ZONES = [
+  {id:1,name:"Carrefour Mairie – Abobo",status:"critique",lat:63,lng:28,sig:14,icon:"🚨",desc:"Dépôts sauvages massifs, caniveaux bouchés, eaux stagnantes.",action:null},
+  {id:2,name:"Marché Gouro – Adjamé",status:"critique",lat:44,lng:52,sig:9,icon:"🚨",desc:"Ordures en rue, forte densité humaine, risque épidémique.",action:null},
+  {id:3,name:"Résidence Les Fleurs – Cocody",status:"propre",lat:30,lng:72,sig:1,icon:"✅",desc:"Quartier exemplaire. Collecte régulière, citoyens engagés.",action:"Modèle du mois 🏆"},
+  {id:4,name:"École Primaire – Yopougon",status:"action",lat:55,lng:18,sig:3,icon:"🧹",desc:"Campagne de nettoyage réalisée. 320 élèves mobilisés.",action:"Action terrain ✅"},
+  {id:5,name:"Av. Chardy – Plateau",status:"propre",lat:18,lng:60,sig:0,icon:"✅",desc:"Zone entretenue. Aucun signalement ce mois.",action:null},
+  {id:6,name:"Quartier Williamsville",status:"alerte",lat:48,lng:38,sig:6,icon:"⚠️",desc:"Eau stagnante après les pluies. Intervention urgente recommandée.",action:null},
+  {id:7,name:"Village SOS – Bingerville",status:"action",lat:72,lng:80,sig:2,icon:"🧹",desc:"Programme d'hygiène scolaire en cours avec ONG Propre Avenir.",action:"En cours 🔄"},
+];
+
+const VIDEOS = [
+  {id:1,title:"Pourquoi ne pas jeter dans les caniveaux ?",dur:"2:14",views:"4.2k",cat:"Sensibilisation",emoji:"🌊",color:"#ef4444",desc:"Les conséquences directes sur la santé et l'environnement."},
+  {id:2,title:"Myssa dans les écoles – Yopougon",dur:"3:47",views:"8.1k",cat:"Terrain",emoji:"🏫",color:"#3b82f6",desc:"Campagne de sensibilisation menée dans 5 écoles primaires."},
+  {id:3,title:"Les dangers des déchets plastiques",dur:"1:58",views:"6.7k",cat:"Éducation",emoji:"♻️",color:"#f59e0b",desc:"Un plastique met 400 ans à se décomposer. Que faire ?"},
+  {id:4,title:"Message fort : Ce que tu jettes revient",dur:"0:58",views:"12.3k",cat:"Message",emoji:"💬",color:"#8b5cf6",desc:"Message percutant de Myssa sur la responsabilité citoyenne."},
+  {id:5,title:"Hygiène à la maison – Guide pratique",dur:"4:21",views:"3.9k",cat:"Éducation",emoji:"🏠",color:"#22c55e",desc:"Les 7 gestes quotidiens pour maintenir un foyer sain."},
+  {id:6,title:"Action de nettoyage – Commune Abobo",dur:"5:03",views:"9.4k",cat:"Terrain",emoji:"🧹",color:"#06b6d4",desc:"200 bénévoles nettoient le quartier Mairie."},
+];
+
+const EDU = [
+  {icon:"🚿",title:"Hygiène à la maison",color:"#22c55e",text:"Se laver les mains avec du savon après les toilettes et avant de manger peut réduire les maladies diarrhéiques de 50%. L'eau de boisson doit être filtrée ou bouillie. Les surfaces de cuisine doivent être nettoyées quotidiennement."},
+  {icon:"🏫",title:"Hygiène à l'école",color:"#3b82f6",text:"Les toilettes scolaires doivent être nettoyées chaque jour. Les enfants apprennent en observant les adultes. Une école propre donne de meilleurs résultats. La propreté est une discipline qui se cultive dès l'enfance."},
+  {icon:"🦟",title:"Maladies & déchets",color:"#ef4444",text:"Les déchets attirent moustiques, rats et mouches. Paludisme, choléra, typhoïde — toutes ces maladies ont un lien direct avec l'insalubrité. En Côte d'Ivoire, le paludisme tue des enfants chaque jour."},
+  {icon:"🌊",title:"Caniveaux & inondations",color:"#f59e0b",text:"Un caniveau bouché par des déchets = inondation certaine. L'eau stagnante devient un nid à moustiques en 48h. Les caniveaux sont construits pour l'eau de pluie, pas pour les ordures."},
+  {icon:"👥",title:"Responsabilité citoyenne",color:"#8b5cf6",text:"La propreté d'un quartier est la responsabilité de TOUS. Si tu vois quelqu'un jeter, dis-le gentiment. Organise des journées de nettoyage avec tes voisins. Sois l'exemple que tu veux voir."},
+  {icon:"♻️",title:"Gestion des déchets",color:"#06b6d4",text:"Compostez les déchets organiques. Séparez plastiques, verre et métal. Utilisez les bacs de collecte. Évitez les sacs plastiques à usage unique. Un déchet bien géré n'est plus un déchet, c'est une ressource."},
+];
+
+const QUIZ = [
+  {q:"Jeter dans un caniveau peut provoquer quoi ?",opts:["A. Rien du tout","B. Pollution de l'eau","C. Des maladies graves","D. B et C à la fois"],ok:3,exp:"Jeter dans les caniveaux pollue l'eau ET provoque des maladies comme le choléra et le paludisme !",pts:15},
+  {q:"Combien de temps met un plastique à se décomposer ?",opts:["A. 1 an","B. 10 ans","C. 100 ans","D. 400 à 500 ans"],ok:3,exp:"Un sac plastique met entre 400 et 500 ans à se décomposer dans la nature !",pts:15},
+  {q:"Quand se laver les mains est-il le plus important ?",opts:["A. Après les toilettes","B. Avant de manger","C. Après avoir touché des ordures","D. Toutes ces réponses"],ok:3,exp:"Se laver les mains dans toutes ces situations protège votre famille des maladies !",pts:20},
+];
+
+const STATUS_COLOR = {critique:"#ef4444",alerte:"#f59e0b",propre:"#22c55e",action:"#3b82f6"};
+const STATUS_LABEL = {critique:"Zone critique",alerte:"Zone en alerte",propre:"Zone propre",action:"Action terrain"};
+const SIG_TYPES = [{id:"caniveau",i:"🌊",l:"Caniveau bouché"},{id:"depot",i:"🗑️",l:"Dépôt sauvage"},{id:"eau",i:"💧",l:"Eau stagnante"},{id:"ordures",i:"🚯",l:"Ordures en rue"},{id:"incivisme",i:"⚠️",l:"Incivisme"}];
+
+/* ═══════════════════════════════════════
+   STATE
+═══════════════════════════════════════ */
+let pts = 120;
+let activeTab = "accueil";
+let defiState = [false,false,false];
+let pubLikes = PUBS.map(p=>({n:p.likes,on:false}));
+let mapFilter = "tous";
+let selectedZone = null;
+let sigStep = 1, sigType = null, sigDone = false;
+let quizState = {}; // {qIdx: {selected, submitted}}
+let eduSel = null;
+let savedVids = [];
+let playingVid = null;
+
+/* ═══════════════════════════════════════
+   UTILS
+═══════════════════════════════════════ */
+function setPts(n){ pts=n; document.getElementById('pts-display').textContent=n; }
+function toast(msg,dur=3500){
+  const el=document.getElementById('notif');
+  el.textContent=msg; el.style.display='block';
+  setTimeout(()=>el.style.display='none',dur);
+}
+function $(id){return document.getElementById(id)}
+function h(s){return s.replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+/* ═══════════════════════════════════════
+   TAB NAVIGATION
+═══════════════════════════════════════ */
+const TAB_IDS = ['accueil','publications','carte','videos','signalement','quiz','education'];
+function switchTab(id){
+  TAB_IDS.forEach(t=>{
+    const el=$('tab-'+t);
+    if(el) el.style.display = t===id?'':'none';
+  });
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+  activeTab=id;
+  if(id==='publications') renderPubs();
+  if(id==='carte') renderCarte();
+  if(id==='videos') renderVideos();
+  if(id==='signalement') renderSig();
+  if(id==='quiz') renderQuiz();
+  if(id==='education') renderEdu();
+}
+
+/* ═══════════════════════════════════════
+   ACCUEIL
+═══════════════════════════════════════ */
+function renderAccueil(){
+  const dl=$('defis-list'); dl.innerHTML='';
+  DEFIS.forEach((d,i)=>{
+    const on=defiState[i];
+    dl.innerHTML+=`<div class="defi-row tap ${on?'active':''}" onclick="activateDefi(${i})">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:22px">${d.i}</span>
+        <div>
+          <div style="color:var(--text);font-size:13px;font-weight:700">${d.t}</div>
+          <div style="color:var(--muted);font-size:11px;margin-top:2px">+${d.p} pts</div>
+        </div>
+      </div>
+      <div style="background:${on?'#22c55e22':'#1e3a50'};border-radius:20px;padding:5px 12px;color:${on?'#22c55e':'#60a5fa'};font-size:12px;font-weight:800">
+        ${on?'✓ En cours':'Relever'}
+      </div>
+    </div>`;
+  });
+}
+function activateDefi(i){
+  if(defiState[i]) return;
+  defiState[i]=true;
+  setPts(pts+DEFIS[i].p);
+  toast(`🏅 Défi accepté ! +${DEFIS[i].p} points !`);
+  renderAccueil();
+}
+
+/* ═══════════════════════════════════════
+   PUBLICATIONS
+═══════════════════════════════════════ */
+function renderPubs(){
+  const c=$('pub-list'); c.innerHTML='';
+  PUBS.forEach((p,i)=>{
+    const lk=pubLikes[i];
+    const tc=p.type==='alerte'?'#ef444433':p.type==='action'?'#22c55e33':'#3b82f633';
+    const bc=p.type==='alerte'?'#fca5a5':p.type==='action'?'#86efac':'#93c5fd';
+    const bg=p.type==='alerte'?'#ef444422':p.type==='action'?'#22c55e22':'#3b82f622';
+    const lbl=p.type==='alerte'?'⚠️ ALERTE':p.type==='action'?'✅ ACTION':'💡 INFOS';
+    c.innerHTML+=`<div class="pub-card" style="border-color:${tc}">
+      <div class="pub-head">
+        <div class="pub-avatar">${p.avatar}</div>
+        <div style="flex:1">
+          <div style="font-weight:800;font-size:13px">${h(p.author)}</div>
+          <div style="color:var(--muted);font-size:11px;margin-top:1px">${p.time}</div>
+        </div>
+        <div class="pill" style="background:${bg};color:${bc}">${lbl}</div>
+      </div>
+      <div class="pub-body">${h(p.content)}</div>
+      <div class="pub-actions">
+        <button class="pub-btn ${lk.on?'liked':''}" onclick="toggleLike(${i})">${lk.on?'❤️':'🤍'} ${lk.n}</button>
+        <button class="pub-btn">💬 ${p.comments}</button>
+        <button class="pub-btn" onclick="toast('🔁 Lien copié !')">🔁 ${p.shares}</button>
+      </div>
+    </div>`;
+  });
+}
+function toggleLike(i){
+  const l=pubLikes[i];
+  pubLikes[i]={n:l.on?l.n-1:l.n+1,on:!l.on};
+  renderPubs();
+}
+
+/* ═══════════════════════════════════════
+   CARTE
+═══════════════════════════════════════ */
+function renderCarte(){
+  renderMapFilters();
+  renderMapPins();
+  renderZonesList();
+}
+function renderMapFilters(){
+  const r=$('map-filters'); r.innerHTML='';
+  ['tous','critique','alerte','propre','action'].forEach(f=>{
+    const lbl=f==='tous'?'🌍 Tous':f==='critique'?'🚨 Critique':f==='alerte'?'⚠️ Alerte':f==='propre'?'✅ Propre':'🧹 Action';
+    const col=STATUS_COLOR[f]||'var(--green-bright)';
+    r.innerHTML+=`<button class="filter-btn ${mapFilter===f?'active':''}"
+      style="${mapFilter===f?`border-color:${col};background:${col}22;color:${col}`:''}"
+      onclick="setMapFilter('${f}')">${lbl}</button>`;
+  });
+}
+function setMapFilter(f){
+  mapFilter=f; selectedZone=null;
+  $('zone-detail-box').style.display='none';
+  renderMapFilters(); renderMapPins(); renderZonesList();
+}
+function renderMapPins(){
+  const g=$('map-pins'); g.innerHTML='';
+  filtered().forEach(z=>{
+    const c=STATUS_COLOR[z.status];
+    g.innerHTML+=`<g onclick="selectZone(${z.id})" style="cursor:pointer">
+      <circle cx="${z.lng}" cy="${z.lat}" r="5" fill="${c}22" stroke="${c}" stroke-width="1.2">
+        <animate attributeName="r" values="5;7;5" dur="2.5s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="1;0.6;1" dur="2.5s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="${z.lng}" cy="${z.lat}" r="2.5" fill="${c}"/>
+      <text x="${z.lng}" y="${z.lat-7}" text-anchor="middle" fill="#94a3b8" font-size="3" font-weight="bold">${z.name.split('–')[0].trim().substring(0,9)}</text>
+    </g>`;
+  });
+}
+function filtered(){ return mapFilter==='tous'?ZONES:ZONES.filter(z=>z.status===mapFilter); }
+function selectZone(id){
+  selectedZone=ZONES.find(z=>z.id===id);
+  const b=$('zone-detail-box'); b.style.display='block';
+  const c=STATUS_COLOR[selectedZone.status];
+  b.innerHTML=`<div class="zone-detail" style="border-color:${c}55">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px">
+      <div>
+        <div style="color:var(--text);font-weight:800;font-size:14px">${selectedZone.icon} ${h(selectedZone.name)}</div>
+        <div class="pill" style="background:${c}22;color:${c};margin-top:5px">${STATUS_LABEL[selectedZone.status]}</div>
+      </div>
+      <button onclick="closeZone()" style="background:var(--bg-deep);border:1px solid var(--border);border-radius:50%;width:28px;height:28px;color:var(--muted);font-size:14px;display:flex;align-items:center;justify-content:center">✕</button>
+    </div>
+    <div style="color:#94a3b8;font-size:13px;line-height:1.6;margin-bottom:10px">${h(selectedZone.desc)}</div>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <div class="pill" style="background:var(--bg-deep);border:1px solid #f59e0b33;color:#fbbf24">🚨 ${selectedZone.sig} signalement${selectedZone.sig>1?'s':''}</div>
+      ${selectedZone.action?`<div class="pill" style="background:#0f2218;border:1px solid #22c55e33;color:#6ee7b7">${selectedZone.action}</div>`:''}
+    </div>
+  </div>`;
+  b.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function closeZone(){ selectedZone=null; $('zone-detail-box').style.display='none'; }
+function renderZonesList(){
+  const l=$('zones-list'); l.innerHTML='';
+  const fz=filtered();
+  $('zones-count').textContent=`TOUTES LES ZONES (${fz.length})`;
+  fz.forEach(z=>{
+    const c=STATUS_COLOR[z.status];
+    l.innerHTML+=`<div class="zone-row tap" onclick="selectZone(${z.id})" style="${selectedZone&&selectedZone.id===z.id?`background:#0f2218;border-color:${c}55`:''}">
+      <div class="zone-dot" style="background:${c}22;border:1.5px solid ${c}55">${z.icon}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h(z.name)}</div>
+        <div style="color:${c};font-size:11px;font-weight:600;margin-top:2px">${STATUS_LABEL[z.status]} · ${z.sig} signalement${z.sig>1?'s':''}</div>
+      </div>
+      <span style="color:#334155;font-size:16px">›</span>
+    </div>`;
+  });
+}
+
+/* ═══════════════════════════════════════
+   VIDÉOS
+═══════════════════════════════════════ */
+function renderVideos(){
+  if(playingVid){ renderPlayer(); return; }
+  const feat=$('video-featured'); feat.innerHTML='';
+  const fv=VIDEOS[3];
+  feat.innerHTML=`<div class="vid-featured" style="background:linear-gradient(135deg,${fv.color}22,#0f1923);border:1px solid ${fv.color}44" onclick="playVideo(${fv.id})">
+    <div class="vid-thumb" style="background:linear-gradient(135deg,${fv.color}22,#1a0f2e)">
+      <span style="font-size:50px">${fv.emoji}</span>
+      <div class="play-circle">▶</div>
+      <div class="pill" style="position:absolute;top:10px;left:10px;background:${fv.color};color:#fff;font-size:10px">🔥 POPULAIRE</div>
+    </div>
+    <div style="padding:12px 14px">
+      <div style="font-weight:800;font-size:13px;margin-bottom:4px">${h(fv.title)}</div>
+      <div style="color:${fv.color};font-size:11px;font-weight:600">${fv.views} vues · ${fv.dur}</div>
+    </div>
+  </div>`;
+  const grid=$('video-grid'); grid.innerHTML='';
+  VIDEOS.filter(v=>v.id!==4).forEach(v=>{
+    grid.innerHTML+=`<div class="vid-card" style="border:1px solid ${v.color}33" onclick="playVideo(${v.id})">
+      <div class="vid-mini-thumb" style="background:linear-gradient(135deg,${v.color}22,var(--bg-deep))">
+        <span>${v.emoji}</span>
+        ${savedVids.includes(v.id)?'<div style="position:absolute;top:5px;right:5px;font-size:12px">💾</div>':''}
+      </div>
+      <div class="vid-info">
+        <div style="color:${v.color};font-size:9px;font-weight:700;letter-spacing:.5px;margin-bottom:3px">${v.cat.toUpperCase()}</div>
+        <div style="font-size:11px;font-weight:700;line-height:1.3;margin-bottom:4px">${h(v.title)}</div>
+        <div style="color:#475569;font-size:10px">${v.views} · ${v.dur}</div>
+      </div>
+    </div>`;
+  });
+}
+function playVideo(id){
+  playingVid=VIDEOS.find(v=>v.id===id);
+  renderPlayer();
+}
+let progInterval=null;
+let progPct=0;
+function renderPlayer(){
+  const v=playingVid;
+  $('video-list-view').style.display='none';
+  const pv=$('video-player-view'); pv.style.display='block';
+  clearInterval(progInterval); progPct=0;
+  pv.innerHTML=`<div>
+    <div class="player-thumb" style="height:200px;background:linear-gradient(135deg,${v.color}22,var(--bg-deep))">
+      <span style="font-size:56px">${v.emoji}</span>
+      <div style="background:#ffffff22;border-radius:30px;padding:8px 20px;color:#fff;font-size:13px;font-weight:700;backdrop-filter:blur(4px);margin-top:8px">▶ Lecture en cours…</div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%;background:${v.color}"></div></div>
+    </div>
+    <div style="padding:16px 18px">
+      <div class="pill" style="background:${v.color}22;color:${v.color};margin-bottom:8px">${v.cat}</div>
+      <div style="font-weight:800;font-size:15px;line-height:1.4;margin-bottom:6px">${h(v.title)}</div>
+      <div style="color:var(--muted);font-size:12px;margin-bottom:14px">${v.views} vues · ${v.dur}</div>
+      <div style="color:#94a3b8;font-size:13px;line-height:1.6;margin-bottom:16px">${h(v.desc)}</div>
+      <div style="display:flex;gap:10px;margin-bottom:10px">
+        <button onclick="toggleSave(${v.id})" style="flex:1;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px;color:var(--muted);font-size:12px;font-weight:700" id="save-btn">
+          ${savedVids.includes(v.id)?'✓ Sauvegardée':'💾 Hors ligne'}
+        </button>
+        <button onclick="toast('🔁 Lien partagé sur WhatsApp !')" style="flex:1;background:linear-gradient(135deg,#064e3b,#047857);border:none;border-radius:12px;padding:11px;color:#6ee7b7;font-size:12px;font-weight:800">📤 WhatsApp</button>
+      </div>
+      <button onclick="backToVideos()" style="width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px;color:var(--muted);font-size:12px;font-weight:700">← Retour à la liste</button>
+    </div>
+  </div>`;
+  progInterval=setInterval(()=>{
+    progPct=Math.min(progPct+2,100);
+    const pf=$('prog-fill'); if(pf) pf.style.width=progPct+'%';
+    if(progPct>=100) clearInterval(progInterval);
+  },200);
+}
+function backToVideos(){
+  clearInterval(progInterval); playingVid=null;
+  $('video-player-view').style.display='none';
+  $('video-list-view').style.display='block';
+  renderVideos();
+}
+function toggleSave(id){
+  if(savedVids.includes(id)) savedVids=savedVids.filter(x=>x!==id);
+  else { savedVids.push(id); toast('💾 Vidéo sauvegardée pour lecture hors ligne !'); }
+  const btn=$('save-btn'); if(btn) btn.textContent=savedVids.includes(id)?'✓ Sauvegardée':'💾 Hors ligne';
+}
+
+/* ═══════════════════════════════════════
+   SIGNALEMENT
+═══════════════════════════════════════ */
+function renderSig(){
+  const c=$('sig-content'); c.innerHTML='';
+  if(sigDone){
+    c.innerHTML=`<div class="success-screen">
+      <div class="big-icon">✅</div>
+      <h2>Signalement envoyé !</h2>
+      <p>Merci pour votre engagement citoyen. Ce signalement sera traité dans les meilleurs délais.</p>
+      <div class="reward-box">🏅 +20 points gagnés pour ce signalement !</div>
+      <button class="btn-full" style="background:linear-gradient(135deg,#064e3b,#047857);color:#fff" onclick="resetSig()">Nouveau signalement</button>
+    </div>`;
+    return;
+  }
+  if(sigStep===1){
+    c.innerHTML=`<div style="color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:12px">ÉTAPE 1 — TYPE DE PROBLÈME</div>`;
+    SIG_TYPES.forEach(t=>{
+      const d=document.createElement('div');
+      d.className='sig-type';
+      d.innerHTML=`<span style="font-size:24px">${t.i}</span><span style="font-weight:700;font-size:14px">${t.l}</span>`;
+      d.onclick=()=>{ sigType=t; sigStep=2; renderSig(); };
+      $('sig-content').appendChild(d);
+    });
+  } else {
+    c.innerHTML=`<div style="color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:12px">ÉTAPE 2 — DÉTAILS</div>
+    <div class="photo-box" onclick="toast('📸 Caméra activée (simulation)')">
+      <div style="font-size:32px;margin-bottom:4px">📸</div>
+      <div style="color:var(--muted);font-size:13px;font-weight:600">Appuyer pour prendre une photo</div>
+    </div>
+    <div class="sig-loc">
+      <span style="font-size:18px">📍</span>
+      <span style="font-size:13px;color:#94a3b8">Localisation GPS</span>
+      <span style="color:#22c55e;font-weight:700;font-size:12px;margin-left:auto">✓ Détectée</span>
+    </div>
+    <textarea class="sig-desc" id="sig-desc" placeholder="Décrivez le problème (lieu exact, gravité...)"></textarea>
+    <div class="btn-row">
+      <button class="btn-back" onclick="sigStep=1;renderSig()">← Retour</button>
+      <button class="btn-send" onclick="sendSig()">Envoyer 🚀</button>
+    </div>`;
+  }
+}
+function sendSig(){ sigDone=true; setPts(pts+20); renderSig(); }
+function resetSig(){ sigDone=false; sigStep=1; sigType=null; renderSig(); }
+
+/* ═══════════════════════════════════════
+   QUIZ
+═══════════════════════════════════════ */
+function renderQuiz(){
+  const c=$('quiz-content'); c.innerHTML='';
+  QUIZ.forEach((q,qi)=>{
+    const state=quizState[qi]||{selected:null,submitted:false};
+    let optsHtml='';
+    q.opts.forEach((opt,oi)=>{
+      let cls='opt-btn';
+      if(state.submitted && oi===q.ok) cls+=' correct';
+      else if(state.submitted && oi===state.selected && oi!==q.ok) cls+=' wrong';
+      else if(!state.submitted && oi===state.selected) cls+=' selected';
+      optsHtml+=`<button class="${cls}" onclick="selectOpt(${qi},${oi})">${h(opt)}${state.submitted&&oi===q.ok?' ✅':state.submitted&&oi===state.selected&&oi!==q.ok?' ❌':''}</button>`;
+    });
+    let expHtml='';
+    if(state.submitted){
+      const ok=state.selected===q.ok;
+      expHtml=`<div class="explication" style="background:${ok?'#0f2218':'#1f0e0e'};border:1px solid ${ok?'#22c55e33':'#ef444433'};color:${ok?'#86efac':'#fca5a5'}">
+        ${ok?'🎉 Bravo ! ':'❌ Pas tout à fait. '}${h(q.exp)}${ok?` <strong>+${q.pts} points !</strong>`:''}
+      </div>`;
+    }
+    const showBtn=!state.submitted && state.selected!==null;
+    c.innerHTML+=`<div class="card" style="padding:16px;margin-bottom:16px">
+      <div class="quiz-q">
+        <div style="color:#6ee7b7;font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:4px">❓ QUESTION ${qi+1}</div>
+        <div style="font-weight:700;font-size:14px;line-height:1.5">${h(q.q)}</div>
+      </div>
+      ${optsHtml}
+      ${showBtn?`<button class="btn-validate" onclick="submitOpt(${qi})">Valider ma réponse</button>`:''}
+      ${expHtml}
+    </div>`;
+  });
+}
+function selectOpt(qi,oi){
+  if(quizState[qi]&&quizState[qi].submitted) return;
+  quizState[qi]={selected:oi,submitted:false};
+  renderQuiz();
+}
+function submitOpt(qi){
+  const s=quizState[qi]; if(!s||s.submitted) return;
+  quizState[qi]={...s,submitted:true};
+  if(s.selected===QUIZ[qi].ok) setPts(pts+QUIZ[qi].pts);
+  renderQuiz();
+}
+
+/* ═══════════════════════════════════════
+   ÉDUCATION
+═══════════════════════════════════════ */
+function renderEdu(){
+  const c=$('edu-content');
+  if(eduSel===null){
+    c.innerHTML='<div class="edu-grid" id="edu-grid"></div>';
+    const g=$('edu-grid'); g.innerHTML='';
+    EDU.forEach((e,i)=>{
+      const d=document.createElement('div');
+      d.className='edu-card'; d.style.border=`1px solid ${e.color}33`;
+      d.innerHTML=`<div style="font-size:30px;margin-bottom:8px">${e.icon}</div>
+        <div style="color:${e.color};font-weight:800;font-size:13px;line-height:1.4">${e.title}</div>`;
+      d.onclick=()=>{ eduSel=i; renderEdu(); };
+      g.appendChild(d);
+    });
+  } else {
+    const e=EDU[eduSel];
+    c.innerHTML=`<button onclick="eduSel=null;renderEdu()" style="background:var(--card);border:1px solid var(--border);border-radius:20px;padding:7px 14px;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:16px">← Retour</button>
+    <div class="card" style="padding:20px;border-color:${e.color}44">
+      <div style="font-size:40px;margin-bottom:10px">${e.icon}</div>
+      <div style="color:${e.color};font-weight:900;font-size:17px;margin-bottom:14px">${e.title}</div>
+      <div style="color:#cbd5e1;font-size:14px;line-height:1.8">${h(e.text)}</div>
+    </div>
+    <button onclick="toast('🔊 Lecture audio en cours...')" style="width:100%;margin-top:12px;background:linear-gradient(135deg,#1e3a5f,#1e4080);border:none;border-radius:12px;padding:13px;color:#93c5fd;font-size:13px;font-weight:800">🔊 Écouter en audio</button>
+    <button onclick="toast('📤 Partagé sur WhatsApp !')" style="width:100%;margin-top:10px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px;color:var(--muted);font-size:13px;font-weight:700">📤 Partager sur WhatsApp</button>`;
+  }
+}
+
+/* ═══════════════════════════════════════
+   NOTIFICATIONS AUTO
+═══════════════════════════════════════ */
+const NOTIFS_AUTO=[
+  "🔔 Ne jetez pas dans les caniveaux — votre santé en dépend !",
+  "🌿 Un quartier propre protège ta famille.",
+  "🚨 Nouveau signalement reçu à Williamsville !",
+];
+let ni=0;
+function fireNotif(){ toast(NOTIFS_AUTO[ni%NOTIFS_AUTO.length]); ni++; }
+setTimeout(()=>{ fireNotif(); setInterval(fireNotif,10000); },1500);
+
+/* ═══════════════════════════════════════
+   PWA — SERVICE WORKER + INSTALL
+═══════════════════════════════════════ */
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); deferredPrompt=e;
+  $('install-banner').style.display='flex';
+});
+$('btn-install').addEventListener('click',async()=>{
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    const r=await deferredPrompt.userChoice;
+    if(r.outcome==='accepted') toast('🎉 Application installée avec succès !');
+    deferredPrompt=null; $('install-banner').style.display='none';
+  } else {
+    toast('📲 Sur Chrome Android : Menu ⋮ → "Ajouter à l\'écran d\'accueil"');
+    setTimeout(()=>$('install-banner').style.display='none',500);
+  }
+});
+window.addEventListener('appinstalled',()=>{
+  $('install-banner').style.display='none';
+  toast('✅ Myssa installé sur votre écran d\'accueil !');
+});
+
+// Service Worker pour le mode hors ligne
+if('serviceWorker' in navigator){
+  const swCode=`
+const CACHE='myssa-v1';
+const ASSETS=['/'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
+self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{
+  const clone=res.clone();
+  caches.open(CACHE).then(c=>c.put(e.request,clone));
+  return res;
+}).catch(()=>caches.match('/')))));
+  `;
+  const swBlob=new Blob([swCode],{type:'application/javascript'});
+  const swUrl=URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swUrl).catch(()=>{});
+}
+
+/* ═══════════════════════════════════════
+   INIT
+═══════════════════════════════════════ */
+renderAccueil();
+</script>
+</body>
+</html>
